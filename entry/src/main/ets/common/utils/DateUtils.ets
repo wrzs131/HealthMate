@@ -95,6 +95,16 @@ export class DateUtils {
   }
 
   /**
+   * 秒数格式化为 HH:mm:ss（两位补零）
+   */
+  public static formatHms(totalSec: number): string {
+    const h: number = Math.floor(totalSec / 3600);
+    const m: number = Math.floor((totalSec % 3600) / 60);
+    const s: number = totalSec % 60;
+    return `${DateUtils.padZero(h)}:${DateUtils.padZero(m)}:${DateUtils.padZero(s)}`;
+  }
+
+  /**
    * 数字千分位格式化，如 8524 -> 8,524
    */
   public static formatNumber(value: number): string {

@@ -11,8 +11,12 @@ import { DashboardViewModel } from '../viewmodel/DashboardViewModel';
  */
 @ComponentV2
 export struct HomePage {
-  /** 看板状态容器（@Trace 属性变化自动刷新 UI） */
-  @Local vm: DashboardViewModel = new DashboardViewModel();
+  /** 看板状态容器（单例 VM，@Trace 属性变化自动刷新 UI） */
+  private vm: DashboardViewModel = DashboardViewModel.getInstance();
+  /** 睡眠录入编辑器展开态 */
+  @Local showSleepEditor: boolean = false;
+  /** 睡眠输入内容 */
+  @Local sleepInputText: string = '';
 
   aboutToAppear(): void {
     this.vm.loadDashboardData();
@@ -138,7 +142,8 @@ export struct HomePage {
 
             // 睡眠 + 饮水 双卡片
             Row() {
-              Row() {
+              // 睡眠卡（点击展开录入）
+              Stack({ alignContent: Alignment.TopEnd }) {
                 HealthMetricCard({
                   title: '睡眠时长',
                   valueText: `${this.vm.sleepHours.toFixed(1)}`,
@@ -146,10 +151,24 @@ export struct HomePage {
                   accentColor: AppColors.SLEEP_PURPLE,
                   progress: this.vm.sleepHours / AppConstants.DEFAULT_SLEEP_GOAL
                 })
+                Text(this.showSleepEditor ? '收起' : '录入')
+                  .fontSize(11)
+                  .fontColor(AppColors.SLEEP_PURPLE)
+                  .padding({ left: 8, right: 8, top: 4, bottom: 4 })
+                  .margin({ right: 12, top: 12 })
+                  .borderRadius(10)
+                  .backgroundColor('#147B61FF')
               }
               .layoutWeight(1)
+              .onClick(() => {
+                this.showSleepEditor = !this.showSleepEditor;
+                if (this.showSleepEditor) {
+                  this.sleepInputText = this.vm.sleepHours > 0
+                    ? `${this.vm.sleepHours.toFixed(1)}` : '';
+                }
+              })
 
-              Row() {
+              Stack({ alignContent: Alignment.TopEnd }) {
                 HealthMetricCard({
                   title: '饮水',
                   valueText: `${(this.vm.waterMl / 1000).toFixed(1)}`,
@@ -157,11 +176,58 @@ export struct HomePage {
                   accentColor: AppColors.WATER_CYAN,
                   progress: this.vm.waterMl / AppConstants.DEFAULT_WATER_GOAL
                 })
+                // 快捷 + 一杯（150ml）
+                Text('+')
+                  .fontSize(18)
+                  .fontWeight(FontWeight.Bold)
+                  .fontColor(AppColors.WATER_CYAN)
+                  .textAlign(TextAlign.Center)
+                  .width(28)
+                  .height(28)
+                  .borderRadius(14)
+                  .backgroundColor('#1400B8D4')
+                  .margin({ right: 12, top: 12 })
+                  .onClick(() => {
+                    this.vm.addWater();
+                  })
               }
               .layoutWeight(1)
             }
             .width('100%')
             .margin({ top: 12 })
+
+            // 睡眠录入行（展开时显示）
+            if (this.showSleepEditor) {
+              Row() {
+                TextInput({ text: this.sleepInputText, placeholder: '输入昨晚睡眠时长（小时）' })
+                  .layoutWeight(1)
+                  .height(44)
+                  .fontSize(14)
+                  .type(InputType.Number)
+                  .backgroundColor(AppColors.CARD_BG)
+                  .borderRadius(12)
+                  .onChange((value: string) => {
+                    this.sleepInputText = value;
+                  })
+                Button('保存')
+                  .fontSize(14)
+                  .fontColor(Color.White)
+                  .backgroundColor(AppColors.SLEEP_PURPLE)
+                  .width(72)
+                  .height(44)
+                  .borderRadius(12)
+                  .margin({ left: 10 })
+                  .onClick(() => {
+                    const hours: number = parseFloat(this.sleepInputText);
+                    if (!isNaN(hours) && hours >= 0 && hours <= 24) {
+                      this.vm.setSleepHours(hours);
+                    }
+                    this.showSleepEditor = false;
+                  })
+              }
+              .width('100%')
+              .margin({ top: 10 })
+            }
 
             // 周步数趋势
             Column() {

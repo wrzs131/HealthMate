@@ -1,8 +1,11 @@
 import { AppColors } from '../common/constants/AppConstants';
+import { AddDietPage } from './AddDietPage';
 import { DietPage } from './DietPage';
+import { GoalSettingPage } from './GoalSettingPage';
 import { HomePage } from './HomePage';
 import { MinePage } from './MinePage';
 import { SportPage } from './SportPage';
+import { StartSportPage } from './StartSportPage';
 
 /**
  * 应用根页面：Navigation（页面路由容器）+ Tabs（底部四 Tab）
@@ -13,8 +16,8 @@ import { SportPage } from './SportPage';
 struct Index {
   /** 当前选中 Tab 下标 */
   @Local currentIndex: number = 0;
-  /** 全局路由栈，供子页面跳转使用 */
-  pathStack: NavPathStack = new NavPathStack();
+  /** 全局路由栈，通过 @Provider 供子页面 @Consumer 使用 */
+  @Provider('pathStack') pathStack: NavPathStack = new NavPathStack();
 
   @Builder
   private tabBarBuilder(title: string, index: number) {
@@ -74,11 +77,26 @@ struct Index {
       .width('100%')
       .height('100%')
     }
+    .navDestination(this.pagesMap)
     .mode(NavigationMode.Stack)
     .hideTitleBar(true)
     .hideToolBar(true)
     .width('100%')
     .height('100%')
+  }
+
+  /**
+   * 路由表：NavDestination 页面注册
+   */
+  @Builder
+  private pagesMap(name: string) {
+    if (name === 'StartSport') {
+      StartSportPage()
+    } else if (name === 'AddDiet') {
+      AddDietPage()
+    } else if (name === 'GoalSetting') {
+      GoalSettingPage()
+    }
   }
 
   private tabsController: TabsController = new TabsController();
