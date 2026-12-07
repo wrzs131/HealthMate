@@ -60,3 +60,17 @@ export interface DailyHealthSummary {
   dietCalories: number;
   sportCalories: number;
 }
+
+/** AI 服务配置（OpenAI 兼容协议，Key 为空时降级规则引擎） */
+export interface AiConfig {
+  apiKey: string;
+  apiUrl: string;
+  model: string;
+}
+
+/** AI 对话消息 */
+export interface AiChatMessage {
+  id: number;
+  role: string; // 'user' | 'assistant'
+  content: string;
+}

@@ -13,7 +13,7 @@ export struct HealthMetricCard {
   /** 单位文本 */
   @Param unitText: string = '';
   /** 圆点颜色 */
-  @Param accentColor: string = AppColors.PRIMARY;
+  @Param accentColor: ResourceColor = AppColors.PRIMARY;
   /** 进度 0~1，小于 0 时隐藏进度条 */
   @Param progress: number = -1;
 

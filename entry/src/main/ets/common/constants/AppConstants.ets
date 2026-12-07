@@ -21,29 +21,30 @@ export class AppConstants {
 }
 
 /**
- * 主色板（浅色模式，深浅色适配在 M3 通过 resources 实现）
+ * 主色板：引用资源色（base/dark 双套定义），深浅色跟随系统自动切换
+ * Canvas 场景请使用 ColorResolver.toCanvasColor() 解析为实际色值
  */
 export class AppColors {
   /** 主色：科技蓝 */
-  static readonly PRIMARY: string = '#0A59F7';
+  static readonly PRIMARY: Resource = $r('app.color.app_primary');
   /** 页面背景 */
-  static readonly PAGE_BG: string = '#F1F3F5';
+  static readonly PAGE_BG: Resource = $r('app.color.app_page_bg');
   /** 卡片背景 */
-  static readonly CARD_BG: string = '#FFFFFF';
+  static readonly CARD_BG: Resource = $r('app.color.app_card_bg');
   /** 强调-运动绿 */
-  static readonly SPORT_GREEN: string = '#56C271';
+  static readonly SPORT_GREEN: Resource = $r('app.color.app_sport_green');
   /** 强调-饮食橙 */
-  static readonly DIET_ORANGE: string = '#FF9A2E';
+  static readonly DIET_ORANGE: Resource = $r('app.color.app_diet_orange');
   /** 强调-睡眠紫 */
-  static readonly SLEEP_PURPLE: string = '#7B61FF';
+  static readonly SLEEP_PURPLE: Resource = $r('app.color.app_sleep_purple');
   /** 强调-饮水青 */
-  static readonly WATER_CYAN: string = '#00B8D4';
+  static readonly WATER_CYAN: Resource = $r('app.color.app_water_cyan');
   /** 主文本 */
-  static readonly TEXT_PRIMARY: string = '#182431';
+  static readonly TEXT_PRIMARY: Resource = $r('app.color.app_text_primary');
   /** 次要文本 */
-  static readonly TEXT_SECONDARY: string = '#99182431';
+  static readonly TEXT_SECONDARY: Resource = $r('app.color.app_text_secondary');
   /** 分隔线 */
-  static readonly DIVIDER: string = '#0D182431';
+  static readonly DIVIDER: Resource = $r('app.color.app_divider');
   /** 图表底环 / 底色 */
-  static readonly CHART_TRACK: string = '#0F182431';
+  static readonly CHART_TRACK: Resource = $r('app.color.app_chart_track');
 }

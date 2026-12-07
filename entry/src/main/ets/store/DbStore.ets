@@ -15,8 +15,17 @@ export class DbStore {
   private static instance?: DbStore;
   private rdb?: relationalStore.RdbStore;
   private initPromise?: Promise<void>;
+  /** 上下文注入（FormExtensionAbility 等非 UIAbility 环境使用） */
+  private contextOverride?: common.Context;
 
   private constructor() {
+  }
+
+  /**
+   * 注入上下文：供服务卡片 FormExtensionAbility 环境下读取数据库
+   */
+  public setContext(context: common.Context): void {
+    this.contextOverride = context;
   }
 
   public static getInstance(): DbStore {
@@ -34,8 +43,8 @@ export class DbStore {
   }
 
   private async doInit(): Promise<void> {
-    const context: common.UIAbilityContext | undefined =
-      AppStorage.get<common.UIAbilityContext>('abilityContext');
+    const context: common.Context | undefined =
+      this.contextOverride ?? AppStorage.get<common.UIAbilityContext>('abilityContext');
     if (!context) {
       throw new Error('ability context not ready');
     }

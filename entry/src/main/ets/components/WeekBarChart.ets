@@ -1,4 +1,5 @@
 import { AppColors } from '../common/constants/AppConstants';
+import { ColorResolver } from '../common/utils/ColorResolver';
 
 /**
  * 周趋势柱状图组件（Canvas 自绘）
@@ -14,9 +15,9 @@ export struct WeekBarChart {
   /** 画布高度（vp） */
   @Param canvasHeight: number = 150;
   /** 高亮色 */
-  @Param highlightColor: string = AppColors.PRIMARY;
+  @Param highlightColor: ResourceColor = AppColors.PRIMARY;
   /** 普通柱体色 */
-  @Param normalColor: string = '#330A59F7';
+  @Param normalColor: ResourceColor = '#330A59F7';
 
   private settings: RenderingContextSettings = new RenderingContextSettings(true);
   private context: CanvasRenderingContext2D = new CanvasRenderingContext2D(this.settings);
@@ -56,7 +57,8 @@ export struct WeekBarChart {
       const radius: number = Math.min(barWidth / 2, 6);
 
       ctx.beginPath();
-      ctx.fillStyle = i === count - 1 ? this.highlightColor : this.normalColor;
+      ctx.fillStyle = ColorResolver.toCanvasColor(
+        i === count - 1 ? this.highlightColor : this.normalColor);
       // 圆角矩形路径
       ctx.moveTo(x, chartBottom);
       ctx.lineTo(x, y + radius);

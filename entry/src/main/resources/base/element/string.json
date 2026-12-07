@@ -15,6 +15,18 @@
     {
       "name": "reason_activity_motion",
       "value": "用于读取计步传感器数据，记录您的运动步数与消耗"
+    },
+    {
+      "name": "EntryFormAbility_desc",
+      "value": "康伴服务卡片"
+    },
+    {
+      "name": "StepCardForm_name",
+      "value": "步数卡片"
+    },
+    {
+      "name": "DashboardCardForm_name",
+      "value": "健康看板卡片"
     }
   ]
 }

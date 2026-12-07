@@ -4,6 +4,7 @@ import { hilog } from '@kit.PerformanceAnalysisKit';
 import { DateUtils } from '../common/utils/DateUtils';
 import { StepCounterService } from '../common/utils/StepCounterService';
 import { PermissionUtil } from '../common/utils/PermissionUtil';
+import { CardUpdater } from '../common/utils/CardUpdater';
 import { DailyHealthSummary, UserProfile } from '../model/DataModels';
 import { DbStore } from '../store/DbStore';
 import { SettingsStore } from '../store/SettingsStore';
@@ -93,6 +94,8 @@ export class DashboardViewModel {
       });
       // 启动计步服务（不阻塞看板渲染）
       this.startStepCounter();
+      // 同步刷新服务卡片
+      CardUpdater.requestUpdate();
     } catch (error) {
       const businessError = error as BusinessError;
       hilog.error(AppConstants.LOG_DOMAIN, AppConstants.LOG_TAG,
@@ -117,6 +120,8 @@ export class DashboardViewModel {
     this.stepListener = (steps: number) => {
       this.steps = steps;
       DbStore.getInstance().setDailySteps(DateUtils.formatDate(Date.now()), steps);
+      // 步数变化推送卡片（内部节流）
+      CardUpdater.requestUpdate();
     };
     service.addListener(this.stepListener);
   }
@@ -128,6 +133,7 @@ export class DashboardViewModel {
     const addMl: number = 150;
     this.waterMl += addMl;
     await DbStore.getInstance().addDailyWater(DateUtils.formatDate(Date.now()), addMl);
+    CardUpdater.requestUpdate();
   }
 
   /**
@@ -136,6 +142,7 @@ export class DashboardViewModel {
   public async setSleepHours(hours: number): Promise<void> {
     this.sleepHours = Math.max(Math.min(hours, 24), 0);
     await DbStore.getInstance().setDailySleep(DateUtils.formatDate(Date.now()), this.sleepHours);
+    CardUpdater.requestUpdate();
   }
 
   /**

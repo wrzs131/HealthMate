@@ -3,6 +3,50 @@
     {
       "name": "start_window_background",
       "value": "#000000"
+    },
+    {
+      "name": "app_primary",
+      "value": "#0A59F7"
+    },
+    {
+      "name": "app_page_bg",
+      "value": "#121314"
+    },
+    {
+      "name": "app_card_bg",
+      "value": "#1C1D21"
+    },
+    {
+      "name": "app_text_primary",
+      "value": "#E5E9EF"
+    },
+    {
+      "name": "app_text_secondary",
+      "value": "#99E5E9EF"
+    },
+    {
+      "name": "app_divider",
+      "value": "#0DE5E9EF"
+    },
+    {
+      "name": "app_chart_track",
+      "value": "#14E5E9EF"
+    },
+    {
+      "name": "app_sport_green",
+      "value": "#56C271"
+    },
+    {
+      "name": "app_diet_orange",
+      "value": "#FF9A2E"
+    },
+    {
+      "name": "app_sleep_purple",
+      "value": "#7B61FF"
+    },
+    {
+      "name": "app_water_cyan",
+      "value": "#00B8D4"
     }
   ]
 }

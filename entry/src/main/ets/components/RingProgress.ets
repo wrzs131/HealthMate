@@ -1,4 +1,5 @@
 import { AppColors } from '../common/constants/AppConstants';
+import { ColorResolver } from '../common/utils/ColorResolver';
 
 /**
  * 环形进度图组件（Canvas 自绘）
@@ -14,9 +15,9 @@ export struct RingProgress {
   /** 圆环描边宽度 */
   @Param strokeWidth: number = 14;
   /** 渐变起始色 */
-  @Param startColor: string = AppColors.PRIMARY;
+  @Param startColor: ResourceColor = AppColors.PRIMARY;
   /** 渐变结束色 */
-  @Param endColor: string = AppColors.SPORT_GREEN;
+  @Param endColor: ResourceColor = AppColors.SPORT_GREEN;
   /** 是否展示入场动画 */
   @Param enableAnimation: boolean = true;
 
@@ -86,7 +87,7 @@ export struct RingProgress {
     // 底环
     ctx.beginPath();
     ctx.lineWidth = this.strokeWidth;
-    ctx.strokeStyle = AppColors.CHART_TRACK;
+    ctx.strokeStyle = ColorResolver.toCanvasColor(AppColors.CHART_TRACK);
     ctx.arc(center, center, radius, 0, 2 * Math.PI);
     ctx.stroke();
 
@@ -94,8 +95,8 @@ export struct RingProgress {
     if (this.renderProgress > 0) {
       const gradient: CanvasGradient =
         ctx.createLinearGradient(0, 0, size, size);
-      gradient.addColorStop(0, this.startColor);
-      gradient.addColorStop(1, this.endColor);
+      gradient.addColorStop(0, ColorResolver.toCanvasColor(this.startColor));
+      gradient.addColorStop(1, ColorResolver.toCanvasColor(this.endColor));
       ctx.beginPath();
       ctx.lineWidth = this.strokeWidth;
       ctx.lineCap = 'round';

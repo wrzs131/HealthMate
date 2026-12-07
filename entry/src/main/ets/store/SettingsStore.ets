@@ -1,7 +1,7 @@
 import { preferences } from '@kit.ArkData';
 import { common } from '@kit.AbilityKit';
 import { AppConstants } from '../common/constants/AppConstants';
-import { UserProfile } from '../model/DataModels';
+import { AiConfig, UserProfile } from '../model/DataModels';
 
 /**
  * 轻量配置存储（Preferences）
@@ -11,8 +11,17 @@ export class SettingsStore {
   private static instance?: SettingsStore;
   private prefs?: preferences.Preferences;
   private initPromise?: Promise<void>;
+  /** 上下文注入（FormExtensionAbility 等非 UIAbility 环境使用） */
+  private contextOverride?: common.Context;
 
   private constructor() {
+  }
+
+  /**
+   * 注入上下文：供服务卡片 FormExtensionAbility 环境下读取配置
+   */
+  public setContext(context: common.Context): void {
+    this.contextOverride = context;
   }
 
   public static getInstance(): SettingsStore {
@@ -30,8 +39,8 @@ export class SettingsStore {
   }
 
   private async doInit(): Promise<void> {
-    const context: common.UIAbilityContext | undefined =
-      AppStorage.get<common.UIAbilityContext>('abilityContext');
+    const context: common.Context | undefined =
+      this.contextOverride ?? AppStorage.get<common.UIAbilityContext>('abilityContext');
     if (!context) {
       throw new Error('ability context not ready');
     }
@@ -70,4 +79,30 @@ export class SettingsStore {
     p.putSync('sleepGoal', profile.sleepGoal);
     await p.flush();
   }
+
+  /**
+   * 读取 AI 服务配置（默认无 Key，走规则引擎降级）
+   */
+  public async getAiConfig(): Promise<AiConfig> {
+    await this.ensureInit();
+    const p: preferences.Preferences = this.prefs!;
+    return {
+      apiKey: p.getSync('aiApiKey', '') as string,
+      apiUrl: p.getSync('aiApiUrl', SettingsStore.DEFAULT_AI_URL) as string,
+      model: p.getSync('aiModel', 'qwen-turbo') as string
+    };
+  }
+
+  public async saveAiConfig(config: AiConfig): Promise<void> {
+    await this.ensureInit();
+    const p: preferences.Preferences = this.prefs!;
+    p.putSync('aiApiKey', config.apiKey.trim());
+    p.putSync('aiApiUrl', config.apiUrl.trim());
+    p.putSync('aiModel', config.model.trim());
+    await p.flush();
+  }
+
+  /** 默认 API 地址（OpenAI 兼容协议示例：阿里云百炼） */
+  private static readonly DEFAULT_AI_URL: string =
+    'https://dashscope.aliyuncs.com/compatible-mode/v1/chat/completions';
 }

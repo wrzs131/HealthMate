@@ -1,0 +1,36 @@
+{
+  "forms": [
+    {
+      "name": "StepCardForm",
+      "displayName": "$string:StepCardForm_name",
+      "src": "./ets/widget/pages/StepCard.ets",
+      "window": {
+        "designWidth": 720,
+        "autoDesignWidth": true
+      },
+      "isDefault": true,
+      "uiSyntax": "arkts",
+      "updateEnabled": true,
+      "scheduledUpdateTime": "06:30",
+      "updateDuration": 1,
+      "defaultDimension": "2*2",
+      "supportDimensions": ["2*2"]
+    },
+    {
+      "name": "DashboardCardForm",
+      "displayName": "$string:DashboardCardForm_name",
+      "src": "./ets/widget/pages/DashboardCard.ets",
+      "window": {
+        "designWidth": 720,
+        "autoDesignWidth": true
+      },
+      "isDefault": false,
+      "uiSyntax": "arkts",
+      "updateEnabled": true,
+      "scheduledUpdateTime": "06:30",
+      "updateDuration": 1,
+      "defaultDimension": "2*4",
+      "supportDimensions": ["2*4"]
+    }
+  ]
+}

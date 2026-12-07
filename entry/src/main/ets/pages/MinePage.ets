@@ -133,22 +133,72 @@ export struct MinePage {
           .borderRadius(16)
           .margin({ top: 12 })
 
-          // AI 助手入口（M3）
+          // AI 助手入口
           Row() {
             Column() {
               Text('AI 健康助手')
                 .fontSize(15)
                 .fontColor(AppColors.TEXT_PRIMARY)
-              Text('基于你的真实数据生成个性化建议（M3 里程碑）')
+              Text('基于你的真实数据生成个性化建议')
                 .fontSize(12)
                 .fontColor(AppColors.TEXT_SECONDARY)
                 .margin({ top: 4 })
             }
             .alignItems(HorizontalAlign.Start)
             .layoutWeight(1)
+            Text('>')
+              .fontSize(15)
+              .fontColor(AppColors.TEXT_SECONDARY)
           }
           .width('100%')
           .padding(16)
+          .backgroundColor(AppColors.CARD_BG)
+          .borderRadius(16)
+          .margin({ top: 12 })
+          .onClick(() => {
+            this.pathStack.pushPathByName('AiChat', '');
+          })
+
+          // 隐私政策 / 关于（上架合规入口）
+          Column() {
+            Row() {
+              Text('隐私政策')
+                .fontSize(15)
+                .fontColor(AppColors.TEXT_PRIMARY)
+                .layoutWeight(1)
+              Text('>')
+                .fontSize(15)
+                .fontColor(AppColors.TEXT_SECONDARY)
+            }
+            .width('100%')
+            .padding(16)
+            .onClick(() => {
+              this.pathStack.pushPathByName('PrivacyPolicy', '');
+            })
+            Row()
+              .width('100%')
+              .height(1)
+              .backgroundColor(AppColors.DIVIDER)
+            Row() {
+              Text('关于康伴')
+                .fontSize(15)
+                .fontColor(AppColors.TEXT_PRIMARY)
+                .layoutWeight(1)
+              Text('v1.0.0')
+                .fontSize(13)
+                .fontColor(AppColors.TEXT_SECONDARY)
+                .margin({ right: 8 })
+              Text('>')
+                .fontSize(15)
+                .fontColor(AppColors.TEXT_SECONDARY)
+            }
+            .width('100%')
+            .padding(16)
+            .onClick(() => {
+              this.pathStack.pushPathByName('About', '');
+            })
+          }
+          .width('100%')
           .backgroundColor(AppColors.CARD_BG)
           .borderRadius(16)
           .margin({ top: 12 })

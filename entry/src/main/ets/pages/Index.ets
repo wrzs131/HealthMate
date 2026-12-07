@@ -1,9 +1,13 @@
 import { AppColors } from '../common/constants/AppConstants';
+import { RouteBridge } from '../common/RouteBridge';
 import { AddDietPage } from './AddDietPage';
+import { AboutPage } from './AboutPage';
+import { AiChatPage } from './AiChatPage';
 import { DietPage } from './DietPage';
 import { GoalSettingPage } from './GoalSettingPage';
 import { HomePage } from './HomePage';
 import { MinePage } from './MinePage';
+import { PrivacyPolicyPage } from './PrivacyPolicyPage';
 import { SportPage } from './SportPage';
 import { StartSportPage } from './StartSportPage';
 
@@ -96,8 +100,32 @@ struct Index {
       AddDietPage()
     } else if (name === 'GoalSetting') {
       GoalSettingPage()
+    } else if (name === 'AiChat') {
+      AiChatPage()
+    } else if (name === 'PrivacyPolicy') {
+      PrivacyPolicyPage()
+    } else if (name === 'About') {
+      AboutPage()
     }
   }
 
   private tabsController: TabsController = new TabsController();
+
+  aboutToAppear(): void {
+    // 服务卡片拉起目标页（EntryAbility → RouteBridge → 此处路由）
+    RouteBridge.register((target: string) => {
+      this.pushRoute(target);
+    });
+  }
+
+  aboutToDisappear(): void {
+    RouteBridge.unregister();
+  }
+
+  private pushRoute(name: string): void {
+    const routes: string[] = ['StartSport', 'AddDiet', 'GoalSetting', 'AiChat', 'PrivacyPolicy', 'About'];
+    if (routes.indexOf(name) >= 0) {
+      this.pathStack.pushPathByName(name, 'card');
+    }
+  }
 }
