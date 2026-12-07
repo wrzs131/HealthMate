@@ -5,9 +5,9 @@ import { AppConstants } from '../constants/AppConstants';
 
 /**
  * 计步服务（真实数据来源）
- * - 传感器通道：STEP_COUNTER 硬件计步（开机以来的累计值），按增量累计当日步数
+ * - 传感器通道：PEDOMETER 硬件计步（开机以来的累计值），按增量累计当日步数
  * - 手动通道：设备无传感器（模拟器）或权限被拒时可用，由用户手动录入
- * 应用在前台运行期间累计；重启后传感器累计值清零，当日步数保留已有值继续累计
+ * 支持权限补授后重试订阅：首次订阅失败（如权限未授）不影响后续重新初始化
  */
 export class StepCounterService {
   private static instance?: StepCounterService;
@@ -16,6 +16,7 @@ export class StepCounterService {
   /** 当日累计步数（内存值，持久化由监听方写入 DB） */
   public todaySteps: number = 0;
   private lastRawCum: number = 0;
+  private firstReading: boolean = true;
   private listeners: ((steps: number) => void)[] = [];
   private inited: boolean = false;
 
@@ -30,22 +31,35 @@ export class StepCounterService {
   }
 
   /**
-   * 初始化：探测并订阅计步传感器（重复调用安全）
-   * @param initialTodaySteps 当日已有步数（从 DB 加载），用于继续累计
+   * 初始化：探测并订阅计步传感器（可重复调用）
+   * - 首次调用：以 initialTodaySteps 为当日步数初值
+   * - 已可用：直接返回 true
+   * - 此前失败（如权限后补）：清理旧订阅后重试
    */
   public async init(initialTodaySteps: number): Promise<boolean> {
-    if (this.inited) {
-      return this.isSensorAvailable;
+    if (this.inited && this.isSensorAvailable) {
+      return true;
     }
-    this.inited = true;
-    this.todaySteps = initialTodaySteps;
+    if (!this.inited) {
+      this.todaySteps = initialTodaySteps;
+      this.inited = true;
+    } else {
+      // 重试前清理旧订阅
+      try {
+        sensor.off(sensor.SensorId.PEDOMETER);
+      } catch (err) {
+        // 忽略清理失败
+      }
+    }
+    this.isSensorAvailable = false;
     try {
-      // PEDOMETER：累计步数传感器（开机以来），响应字段 steps
       const sensorInfo: sensor.Sensor = await sensor.getSingleSensor(sensor.SensorId.PEDOMETER);
       this.isSensorAvailable = sensorInfo !== undefined && sensorInfo !== null;
       if (!this.isSensorAvailable) {
         return false;
       }
+      this.firstReading = true;
+      this.lastRawCum = 0;
       sensor.on(sensor.SensorId.PEDOMETER, (data: sensor.PedometerResponse) => {
         const rawCum: number = typeof data.steps === 'number' ? data.steps : 0;
         this.handleRawCumulative(rawCum);
@@ -54,7 +68,7 @@ export class StepCounterService {
     } catch (error) {
       const businessError = error as BusinessError;
       hilog.warn(AppConstants.LOG_DOMAIN, AppConstants.LOG_TAG,
-        'Step counter sensor unavailable, fallback to manual. code: %{public}d, msg: %{public}s',
+        'Pedometer sensor unavailable, fallback to manual. code: %{public}d, msg: %{public}s',
         businessError.code, businessError.message);
       this.isSensorAvailable = false;
     }
@@ -63,10 +77,21 @@ export class StepCounterService {
 
   /**
    * 处理传感器原始累计值（开机以来）
+   * - 首次读数作为基准采纳（保证模拟器虚拟传感器预设值可见，真机等价于"开机以来步数"）
+   * - 后续按增量累计
    */
   private handleRawCumulative(rawCum: number): void {
+    if (this.firstReading) {
+      this.firstReading = false;
+      this.lastRawCum = rawCum;
+      if (rawCum > this.todaySteps) {
+        this.todaySteps = rawCum;
+        this.notifyListeners();
+      }
+      return;
+    }
     if (rawCum <= this.lastRawCum) {
-      // 首次回调（lastRawCum=0 与 rawCum=0）或设备重启后累计值回退：仅更新基准
+      // 设备重启后累计值回退：仅更新基准
       this.lastRawCum = rawCum;
       return;
     }

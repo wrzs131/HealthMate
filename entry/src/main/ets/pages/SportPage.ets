@@ -10,7 +10,7 @@ import { SportViewModel, sportTypeColor, sportTypeName } from '../viewmodel/Spor
 @ComponentV2
 export struct SportPage {
   @Consumer('pathStack') pathStack: NavPathStack = new NavPathStack();
-  private vm: SportViewModel = SportViewModel.getInstance();
+  @Local vm: SportViewModel = SportViewModel.getInstance();
 
   aboutToAppear(): void {
     this.vm.refresh();

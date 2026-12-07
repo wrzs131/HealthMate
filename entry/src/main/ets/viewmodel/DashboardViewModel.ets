@@ -3,6 +3,7 @@ import { BusinessError } from '@kit.BasicServicesKit';
 import { hilog } from '@kit.PerformanceAnalysisKit';
 import { DateUtils } from '../common/utils/DateUtils';
 import { StepCounterService } from '../common/utils/StepCounterService';
+import { PermissionUtil } from '../common/utils/PermissionUtil';
 import { DailyHealthSummary, UserProfile } from '../model/DataModels';
 import { DbStore } from '../store/DbStore';
 import { SettingsStore } from '../store/SettingsStore';
@@ -103,9 +104,10 @@ export class DashboardViewModel {
   }
 
   /**
-   * 启动计步传感器，步数变化实时刷新 UI 并写入 DB
+   * 启动计步传感器：先申请权限再订阅（失败可在权限补授后重试），步数变化实时刷新 UI 并写入 DB
    */
   private async startStepCounter(): Promise<void> {
+    await PermissionUtil.requestMotionPermission();
     const service: StepCounterService = StepCounterService.getInstance();
     const available: boolean = await service.init(this.steps);
     this.sensorAvailable = available;

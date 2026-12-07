@@ -7,7 +7,7 @@ import { MineViewModel } from '../viewmodel/MineViewModel';
 @ComponentV2
 export struct MinePage {
   @Consumer('pathStack') pathStack: NavPathStack = new NavPathStack();
-  private vm: MineViewModel = MineViewModel.getInstance();
+  @Local vm: MineViewModel = MineViewModel.getInstance();
 
   aboutToAppear(): void {
     this.vm.loadProfile();

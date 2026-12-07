@@ -11,8 +11,8 @@ import { DashboardViewModel } from '../viewmodel/DashboardViewModel';
  */
 @ComponentV2
 export struct HomePage {
-  /** 看板状态容器（单例 VM，@Trace 属性变化自动刷新 UI） */
-  private vm: DashboardViewModel = DashboardViewModel.getInstance();
+  /** 看板状态容器（单例 VM，@Local 持有以保证 @Trace 观察生效） */
+  @Local vm: DashboardViewModel = DashboardViewModel.getInstance();
   /** 睡眠录入编辑器展开态 */
   @Local showSleepEditor: boolean = false;
   /** 睡眠输入内容 */

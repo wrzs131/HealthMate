@@ -9,7 +9,7 @@ import { DietViewModel } from '../viewmodel/DietViewModel';
 @ComponentV2
 export struct DietPage {
   @Consumer('pathStack') pathStack: NavPathStack = new NavPathStack();
-  private vm: DietViewModel = DietViewModel.getInstance();
+  @Local vm: DietViewModel = DietViewModel.getInstance();
 
   aboutToAppear(): void {
     this.vm.loadByDate(DateUtils.formatDate(Date.now()));
