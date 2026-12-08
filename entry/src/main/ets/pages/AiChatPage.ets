@@ -184,7 +184,9 @@ export struct AiChatPage {
     .title('AI 健康助手')
     .menus([
       {
+        // AI 助手头像：点击展开/收起服务配置面板
         value: this.vm.config.apiKey.length > 0 ? '服务配置' : '接入 LLM',
+        icon: $r('app.media.ai_avatar'),
         action: () => {
           this.showConfigPanel();
         }
