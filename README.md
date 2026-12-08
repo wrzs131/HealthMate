@@ -60,6 +60,32 @@ entry/src/main/ets/
 - `v0.2.0` M2：运动/饮食/我的完整模块 + RelationalStore/Preferences 持久化 + 真实传感器计步
 - `v1.0.0` M3：服务卡片 + AI 健康助手（降级策略）+ 深浅色适配 + 隐私政策/关于页
 
+## 页面图片
+
+### 首页
+
+![1](./fronted-UI/1.png)
+
+### 运动页
+
+![1](./fronted-UI/2.png)
+
+![1](./fronted-UI/3.png)
+
+### 饮食页
+
+![1](./fronted-UI/4.png)
+
+![1](./fronted-UI/5.png)
+
+### 我的页
+
+![1](./fronted-UI/6.png)
+
+### AI助手页
+
+![1](./fronted-UI/7.png)
+
 ## Git 提交规范
 
 分支模型 `main ← dev ← feature/*`，Commit 采用 `feat/fix/docs` 前缀，里程碑打 tag。
