@@ -38,11 +38,11 @@ export struct AiChatPage {
   }
 
   @Builder
-  private messageBubble(msg: AiChatMessage) {
+  private messageBubble(row: RepeatItem<AiChatMessage>) {
     Row() {
-      if (msg.role === 'user') {
+      if (row.item.role === 'user') {
         Blank()
-        Text(msg.content)
+        Text(row.item.content)
           .fontSize(15)
           .fontColor(Color.White)
           .padding({ left: 14, right: 14, top: 10, bottom: 10 })
@@ -50,7 +50,7 @@ export struct AiChatPage {
           .borderRadius(14)
           .constraintSize({ maxWidth: '76%' })
       } else {
-        Text(msg.content)
+        Text(row.item.content)
           .fontSize(15)
           .fontColor(AppColors.TEXT_PRIMARY)
           .lineHeight(22)
@@ -120,11 +120,14 @@ export struct AiChatPage {
 
         // 消息列表
         List({ scroller: this.scroller, space: 0 }) {
-          ForEach(this.vm.messages, (msg: AiChatMessage) => {
-            ListItem() {
-              this.messageBubble(msg)
-            }
-          }, (msg: AiChatMessage) => `${msg.id}`)
+          Repeat<AiChatMessage>(this.vm.messages)
+            .each((row: RepeatItem<AiChatMessage>) => {
+              ListItem() {
+                this.messageBubble(row)
+              }
+            })
+            .key((msg: AiChatMessage) => `${msg.id}`)
+            .virtualScroll()
         }
         .width('100%')
         .layoutWeight(1)
